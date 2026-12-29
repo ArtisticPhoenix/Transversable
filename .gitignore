@@ -4,3 +4,8 @@
 /.idea/Transversable.iml
 /.idea/vcs.xml
 /.idea/.gitignore
+/.idea/laravel-idea.xml
+/vendor/
+/examples/
+/composer.lock
+/.idea/jsonSchemas.xml

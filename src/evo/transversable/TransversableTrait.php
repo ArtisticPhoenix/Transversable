@@ -112,7 +112,7 @@ trait TransversableTrait{
      *
      * @param string|array $key - delimited string (key0.key1.key2) or array of keys ([key0,key1,key2]) to transverse
      * @param array $array - the array to get from
-     * @param mixed $default - return this value when not set (applies to all keys if multiple)
+     * @param mixed $default - return this value when not set (applies to all keys if multiple), may be any Callable
      * @return mixed
      * @throws E\InvalidArgumentException
      */
@@ -123,16 +123,22 @@ trait TransversableTrait{
     ): mixed {
         $keys = self::transversableSplitKeys($key);
 
-        foreach ($keys as $key){
-            if(!isset($array[$key])){
+        while($keys){
+            $k = array_shift($keys);
+            if(!isset($array[$k])){
                 if(is_callable($default)){
                     //$key, $array - without default
-                    $default = call_user_func_array($default, array_slice(func_get_args(), 0, 2));
+                    $default = call_user_func_array($default, [$k, $array, $keys]);
                 }
                 return $default;
             }
-            
-            $array = $array[$key];
+
+            $array = $array[$k];
+            if($array instanceof \Closure){
+                $array = (static function(string|array $k, mixed $default, $keys) use ($array){
+                    return $array($k, $default, $keys);
+                })($k, $default, $keys);
+            }
         }
         
         return $array;
